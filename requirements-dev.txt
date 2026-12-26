@@ -1,0 +1,5 @@
+-r requirements.txt
+
+# 仅数据构建 / 旧导入脚本需要，运行 Web 服务不需要
+opencc-python-reimplemented==0.1.7
+zhconv==1.4.3

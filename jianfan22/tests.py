@@ -29,6 +29,18 @@ class ConverterTests(TestCase):
         self.assertEqual(converter.convert_text('头发发财', 's2t'), '頭髮發財')
         self.assertEqual(converter.convert_text('頭髮發財', 't2s'), '头发发财')
 
+    def test_convert_text_keeps_punctuation(self):
+        self.assertEqual(
+            converter.convert_text('头发发财，真的！', 's2t'),
+            '頭髮發財，真的！',
+        )
+
+    def test_find_invalid_text_char(self):
+        self.assertIsNone(converter.find_invalid_text_char('头发，发财！'))
+        self.assertEqual(converter.find_invalid_text_char('头发123'), '1')
+        self.assertEqual(converter.find_invalid_text_char('头发abc'), 'a')
+        self.assertEqual(converter.find_invalid_text_char('头发😀'), '😀')
+
 
 class ConvertViewTests(TestCase):
     def test_text_convert_and_history(self):
@@ -38,6 +50,22 @@ class ConvertViewTests(TestCase):
         self.assertEqual(resp.status_code, 200)
         self.assertEqual(resp.json()['result'], '頭髮發財')
         self.assertEqual(History.objects.count(), 1)
+
+    def test_text_convert_keeps_punctuation(self):
+        resp = self.client.get(
+            '/jianfan22/convert', {'text': '头发发财，真的！', 'mode': 's2t', 'type': 'text'}
+        )
+        self.assertEqual(resp.json()['result'], '頭髮發財，真的！')
+
+    def test_text_convert_rejects_numbers_and_letters(self):
+        resp = self.client.get(
+            '/jianfan22/convert', {'text': '头发123', 'mode': 's2t', 'type': 'text'}
+        )
+        self.assertEqual(resp.json()['code'], 400)
+        resp = self.client.get(
+            '/jianfan22/convert', {'text': '头发abc', 'mode': 's2t', 'type': 'text'}
+        )
+        self.assertEqual(resp.json()['code'], 400)
 
     def test_single_convert_rejects_wrong_direction(self):
         resp = self.client.get(

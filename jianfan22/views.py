@@ -92,6 +92,14 @@ def _convert_text(request, text, mode):
     if not text:
         return JsonResponse({"code": 400, "msg": "请输入待转换文字", "result": []})
 
+    invalid = converter.find_invalid_text_char(text)
+    if invalid is not None:
+        return JsonResponse({
+            "code": 400,
+            "msg": f"暂不支持数字、字母或其他符号：{invalid}",
+            "result": [],
+        })
+
     detected = converter.detect(text)
     if mode == "s2t" and detected in ("trad", "mixed"):
         return JsonResponse({

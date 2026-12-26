@@ -13,6 +13,7 @@
 """
 import json
 import os
+import unicodedata
 
 MODES = ('s2t', 't2s')
 
@@ -54,6 +55,38 @@ def _load():
 def is_cjk_char(ch):
     """判断是否为单个 CJK 汉字。"""
     return isinstance(ch, str) and len(ch) == 1 and '\u4e00' <= ch <= '\u9fff'
+
+
+# 文本转换允许的额外符号：全角波浪线在 Unicode 中属于数学符号，但中文里常作标点使用
+_TEXT_EXTRA_PUNCT = '～'
+
+
+def is_allowed_text_char(ch):
+    """文本转换允许的字符：汉字、标点符号、空白。
+
+    数字、字母以及其他符号（如 emoji、货币符号、数学运算符）不允许。
+    """
+    if ch.isspace():
+        return True
+    code = ord(ch)
+    if (
+        0x3400 <= code <= 0x4DBF
+        or 0x4E00 <= code <= 0x9FFF
+        or 0xF900 <= code <= 0xFAFF
+        or 0x20000 <= code <= 0x2FA1F
+    ):
+        return True
+    if ch in _TEXT_EXTRA_PUNCT:
+        return True
+    return unicodedata.category(ch).startswith('P')
+
+
+def find_invalid_text_char(text):
+    """返回第一个不允许参与文本转换的字符，全部合法时返回 None。"""
+    for ch in text:
+        if not is_allowed_text_char(ch):
+            return ch
+    return None
 
 
 def detect(text):

@@ -471,7 +471,7 @@
                     <span>输入文本</span>
                     <span id="counter">0 字</span>
                 </div>
-                <textarea id="inputText" placeholder="请输入要转换的汉字"></textarea>
+                <textarea id="inputText" placeholder="请输入要转换的汉字，支持标点符号（不支持数字、字母）"></textarea>
             </div>
             <div class="arrow" aria-hidden="true">→</div>
             <div class="editor">
@@ -510,8 +510,10 @@
         const $clearBtn    = document.getElementById('clearBtn');
         const $sampleBtn   = document.getElementById('sampleBtn');
 
-        // 仅允许纯汉字
+        // 单字模式仅允许单个汉字
         const HAN = /^[\u4e00-\u9fa5]+$/;
+        // 文本模式：汉字 + 标点 + 空白，不支持数字、字母和其他符号
+        const TEXT_ALLOWED = /^[\p{Script=Han}\s\p{P}～]*$/u;
 
         // 示例库
         const SAMPLES = {
@@ -646,8 +648,8 @@
                     $inputText.focus();
                     return;
                 }
-                if (!HAN.test(text)) {
-                    setErr('当前仅支持纯汉字输入，请移除数字、字母、标点或空格');
+                if (!TEXT_ALLOWED.test(text)) {
+                    setErr('仅支持汉字和标点符号，请移除数字、字母或其他符号');
                     $inputText.focus();
                     return;
                 }

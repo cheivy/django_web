@@ -356,12 +356,14 @@ def historyUI(request):
     )
     page_obj = Paginator(history_qs, _HISTORY_PAGE_SIZE).get_page(request.GET.get('page'))
 
-    # 给每一条记录匹配一套用于展示的字体
+    # 给每一条记录匹配一套用于展示的字体（只下发该字的子集，避免历史页加载完整字体）
     for data in page_obj.object_list:
         data.matched_font_url = None
         data.font_name = None
         for filename in _fonts_for_char(data.char):
-            data.matched_font_url = f"/static/font/{filename}"
+            data.matched_font_url = (
+                f"/xiaozhuan22/get_subset_font/?char={data.char}&font={filename}"
+            )
             data.font_name = os.path.splitext(filename)[0]
             break
 

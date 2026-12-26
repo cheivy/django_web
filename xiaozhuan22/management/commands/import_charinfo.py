@@ -60,6 +60,13 @@ class Command(BaseCommand):
                 create_kwargs['unique_fields'] = ['char']
             CharInfo.objects.bulk_create(objs, **create_kwargs)
 
+        total = CharInfo.objects.count()
         self.stdout.write(self.style.SUCCESS(
-            f'导入完成：{len(objs)} 条，当前表内共 {CharInfo.objects.count()} 条'
+            f'导入完成：{len(objs)} 条，当前表内共 {total} 条'
         ))
+        if total < len(objs):
+            self.stderr.write(self.style.WARNING(
+                f'注意：写入 {len(objs)} 条，但表内只有 {total} 条。'
+                'MySQL 下通常是 char 字段的排序规则把不同汉字视为相同，'
+                '请改为 utf8mb4_bin（见迁移 0006）后重新导入。'
+            ))

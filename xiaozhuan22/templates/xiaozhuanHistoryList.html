@@ -11,7 +11,7 @@
             {% if data.matched_font_url %}
             @font-face {
                 font-family: 'XZHistoryFont_{{ forloop.counter }}';
-                src: url('{{ data.matched_font_url }}') format('truetype');
+                src: url('{{ data.matched_font_url|safe }}') format('truetype');
             }
             {% endif %}
         {% endfor %}

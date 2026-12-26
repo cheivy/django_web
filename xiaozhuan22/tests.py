@@ -52,6 +52,12 @@ class ConvertViewTests(TestCase):
         self.assertFalse(data['has_prev'])
         self.assertTrue(data['has_next'])
 
+    def test_history_page_uses_subset_font(self):
+        self.client.get('/xiaozhuan22/convert', {'char': '一'})
+        html = self.client.get('/xiaozhuan22/historyUI').content.decode('utf-8')
+        self.assertIn('/xiaozhuan22/get_subset_font/', html)
+        self.assertNotIn('&amp;font=', html)
+
     def test_history_page_renders(self):
         self.client.get('/xiaozhuan22/convert', {'char': '一'})
         self.assertEqual(self.client.get('/xiaozhuan22/historyUI').status_code, 200)
